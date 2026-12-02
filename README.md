@@ -41,7 +41,7 @@ import os
 import sys
 import pandas as pd
 import numpy as np
-from descartes import PolygonPatch
+from matplotlib.patches import Polygon
 import matplotlib.pyplot as plt
 sys.path.insert(0, os.path.dirname(os.getcwd()))
 import alphashape
@@ -91,7 +91,7 @@ alpha_shape
 ```python
 fig, ax = plt.subplots()
 ax.scatter(*zip(*points_2d))
-ax.add_patch(PolygonPatch(alpha_shape, alpha=0.2))
+ax.add_patch(Polygon(list(alpha_shape.exterior.coords), alpha=0.2))
 plt.show()
 ```
 
@@ -119,7 +119,7 @@ alpha_shape
 ```python
 fig, ax = plt.subplots()
 ax.scatter(*zip(*points_2d))
-ax.add_patch(PolygonPatch(alpha_shape, alpha=0.2))
+ax.add_patch(Polygon(list(alpha_shape.exterior.coords), alpha=0.2))
 plt.show()
 ```
 
@@ -147,7 +147,7 @@ alpha_shape
 ```python
 fig, ax = plt.subplots()
 ax.scatter(*zip(*points_2d))
-ax.add_patch(PolygonPatch(alpha_shape, alpha=0.2))
+ax.add_patch(Polygon(list(alpha_shape.exterior.coords), alpha=0.2))
 plt.show()
 ```
 
@@ -184,7 +184,7 @@ alpha_shape
 ```python
 fig, ax = plt.subplots()
 ax.scatter(*zip(*points_2d))
-ax.add_patch(PolygonPatch(alpha_shape, alpha=0.2))
+ax.add_patch(Polygon(list(alpha_shape.exterior.coords), alpha=0.2))
 plt.show()
 ```
 
@@ -212,7 +212,7 @@ alpha_shape
 ```python
 fig, ax = plt.subplots()
 ax.scatter(*zip(*points_2d))
-ax.add_patch(PolygonPatch(alpha_shape, alpha=0.2))
+ax.add_patch(Polygon(list(alpha_shape.exterior.coords), alpha=0.2))
 plt.show()
 ```
 

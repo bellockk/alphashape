@@ -7,7 +7,7 @@ Using the optimized alpha function for obtaining the alpha parameter.
 """
 import alphashape
 import matplotlib.pyplot as plt
-from descartes import PolygonPatch
+from matplotlib.patches import Polygon
 
 # Define input points
 points = [(0., 0.), (0., 1.), (1., 1.), (1., 0.),
@@ -26,6 +26,6 @@ fig, ax = plt.subplots()
 ax.scatter(*zip(*points))
 
 # Plot alpha shape
-ax.add_patch(PolygonPatch(alpha_shape, alpha=.2))
+ax.add_patch(Polygon(list(alpha_shape.exterior.coords), alpha=.2))
 
 plt.show()
