@@ -6,7 +6,7 @@
 
 import unittest
 
-from alphashape import optimizealpha
+from alphashape import alphashape, optimizealpha
 
 
 class TestOptimizeAlapha(unittest.TestCase):
@@ -39,3 +39,22 @@ class TestOptimizeAlapha(unittest.TestCase):
                  (0.5, 0.25), (0.5, 0.75), (0.25, 0.5), (0.75, 0.5)],
                 max_iterations=2, lower=0.0, upper=1000.0)
         self.assertEqual(alpha, 0.0)
+
+    def test_3d_empty_faces_and_optimizealpha(self):
+        """
+        Given a 3-dimensional point cloud, optimizing alpha and creating an
+        empty 3D alpha shape with a large alpha should not raise IndexError.
+        """
+        points_3d = [
+            (0., 0., 0.), (0., 0., 1.), (0., 1., 0.),
+            (1., 0., 0.), (1., 1., 0.), (1., 0., 1.),
+            (0., 1., 1.), (1., 1., 1.), (.25, .5, .5),
+            (.5, .25, .5), (.5, .5, .25), (.75, .5, .5),
+            (.5, .75, .5), (.5, .5, .75)
+        ]
+        empty_shape = alphashape(points_3d, 100.0)
+        self.assertEqual(len(empty_shape.faces), 0)
+
+        optimized_shape = alphashape(points_3d)
+        self.assertEqual(len(optimized_shape.vertices), len(points_3d))
+        self.assertGreater(len(optimized_shape.faces), 0)

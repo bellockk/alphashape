@@ -173,7 +173,8 @@ def alphashape(points: Union[List[Tuple[float]], np.ndarray],
     elif coords.shape[-1] == 3:
         import trimesh
         result = trimesh.Trimesh(vertices=coords, faces=list(perimeter_edges))
-        trimesh.repair.fix_normals(result)
+        if len(result.faces) > 0:
+            trimesh.repair.fix_normals(result)
         return result
 
     # Create the resulting polygon from the edge points
