@@ -80,6 +80,23 @@ def alphasimplices(points: Union[List[Tuple[float]], np.ndarray]) -> \
                           'lying in an N-1 space.')
 
 
+def _format_result(result, crs):
+    """Wrap a geometry in a GeoDataFrame when a CRS was supplied."""
+    if crs:
+        gdf = geopandas.GeoDataFrame(geopandas.GeoSeries(result)).rename(
+            columns={0: 'geometry'}).set_geometry('geometry')
+        gdf.crs = crs
+        return gdf
+    return result
+
+
+def _convex_hull(points, crs):
+    """Return the convex hull of points, preserving GeoDataFrame CRS."""
+    if not isinstance(points, MultiPoint):
+        points = MultiPoint(list(points))
+    return _format_result(points.convex_hull, crs)
+
+
 def alphashape(points: Union[List[Tuple[float]], np.ndarray],
                alpha: Union[None, float] = None):
     """
@@ -107,20 +124,14 @@ def alphashape(points: Union[List[Tuple[float]], np.ndarray],
     else:
         crs = None
 
+    num_points = (
+        len(points.geoms) if isinstance(points, MultiPoint) else len(points))
+
     # If given a triangle for input, or an alpha value of zero or less,
     # return the convex hull.
-    if len(points) < 4 or (alpha is not None and not callable(
+    if num_points < 4 or (alpha is not None and not callable(
             alpha) and alpha <= 0):
-        if not isinstance(points, MultiPoint):
-            points = MultiPoint(list(points))
-        result = points.convex_hull
-        if crs:
-            gdf = geopandas.GeoDataFrame(geopandas.GeoSeries(result)).rename(
-                columns={0: 'geometry'}).set_geometry('geometry')
-            gdf.crs = crs
-            return gdf
-        else:
-            return result
+        return _convex_hull(points, crs)
 
     # Determine alpha parameter if one is not given
     if alpha is None:
@@ -129,10 +140,14 @@ def alphashape(points: Union[List[Tuple[float]], np.ndarray],
         except ImportError:
             from .optimizealpha import optimizealpha
         alpha = optimizealpha(points)
+        if alpha <= 0:
+            return _convex_hull(points, crs)
 
     # Convert the points to a numpy array
     if USE_GP and isinstance(points, geopandas.geoseries.GeoSeries):
         coords = np.array([point.coords[0] for point in points])
+    elif isinstance(points, MultiPoint):
+        coords = np.array([point.coords[0] for point in points.geoms])
     else:
         coords = np.array(points)
 
@@ -182,10 +197,4 @@ def alphashape(points: Union[List[Tuple[float]], np.ndarray],
     result = unary_union(triangles)
 
     # Convert to pandas geodataframe object if that is what was an input
-    if crs:
-        gdf = geopandas.GeoDataFrame(geopandas.GeoSeries(result)).rename(
-            columns={0: 'geometry'}).set_geometry('geometry')
-        gdf.crs = crs
-        return gdf
-    else:
-        return result
+    return _format_result(result, crs)
