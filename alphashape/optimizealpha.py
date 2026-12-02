@@ -38,15 +38,19 @@ def _testalpha(points: Union[List[Tuple[float]], np.ndarray], alpha: float):
     polygon = alphashape(points, alpha)
     if isinstance(polygon, shapely.geometry.polygon.Polygon):
         if not isinstance(points, MultiPoint):
-            # workaround for different versions of shapely
-            if version.parse(shapely.__version__) < version.parse('2.0.0'):
-                points = MultiPoint(list(points))
-            else:
-                points = MultiPoint(list(points)).geoms
+            points = MultiPoint(list(points))
+        # workaround for different versions of shapely
+        if version.parse(shapely.__version__) >= version.parse('2.0.0'):
+            points = points.geoms
         return all([polygon.intersects(point) for point in points])
     elif isinstance(polygon, trimesh.base.Trimesh):
+        point_coords = (
+            [point.coords[0] for point in points.geoms]
+            if isinstance(points, MultiPoint)
+            else list(points)
+        )
         return len(polygon.faces) > 0 and all(
-            trimesh.proximity.signed_distance(polygon, list(points)) >= 0)
+            trimesh.proximity.signed_distance(polygon, point_coords) >= 0)
     else:
         return False
 
